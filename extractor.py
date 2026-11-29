@@ -527,10 +527,12 @@ def extraer_pelicula(pelicula, plataforma):
 
 
 def _movie_key(movie):
-    for key in ("ID_VIDEO", "ID_OKRU", "TMDB_ID"):
-        value = movie.get(key)
-        if value not in (None, ""):
-            return (key, str(value))
+    """Identifica un registro por su iframe original de OK.ru, nunca por IDs o título."""
+    if not isinstance(movie, dict):
+        return None
+    for source_url in _source_urls(movie):
+        if _host(source_url) == "ok.ru" or _host(source_url).endswith(".ok.ru"):
+            return ("OKRU_IFRAME", source_url.strip())
     return None
 
 
@@ -633,36 +635,57 @@ def main():
         existing = _load_json(path, [])
         if not isinstance(existing, list):
             existing = []
-        merged = list(existing)
+
+        # Elimina duplicados históricos usando exclusivamente el iframe de OK.ru.
+        # Se conserva íntegra la primera ficha; nunca se reemplazan sus metadatos.
+        merged = []
         positions = {}
-        for pos, item in enumerate(merged):
-            if isinstance(item, dict):
-                key = _movie_key(item)
-                if key:
-                    positions[key] = pos
-                tmdb = item.get("TMDB_ID")
-                if tmdb not in (None, ""):
-                    positions[("TMDB_ID", str(tmdb))] = pos
-        for movie in current_movies:
-            key = _movie_key(movie)
-            tmdb_key = ("TMDB_ID", str(movie.get("TMDB_ID"))) if movie.get("TMDB_ID") not in (None, "") else None
-            pos = positions.get(key) if key else None
-            if pos is None and tmdb_key:
-                pos = positions.get(tmdb_key)
-            if pos is None:
-                merged.append(movie)
-                pos = len(merged) - 1
-            else:
-                # Replace the full record so the extracted URL is renewed, while
-                # preserving the original source URLS from the base input.
-                merged[pos] = movie
+        for item in existing:
+            if not isinstance(item, dict):
+                merged.append(item)
+                continue
+            key = _movie_key(item)
+            if key and key in positions:
+                continue
+            pos = len(merged)
+            merged.append(item)
             if key:
                 positions[key] = pos
-            if tmdb_key:
-                positions[tmdb_key] = pos
+
+        for movie in current_movies:
+            key = _movie_key(movie)
+            pos = positions.get(key) if key else None
+            if pos is None:
+                merged.append(movie)
+                if key:
+                    positions[key] = len(merged) - 1
+                continue
+
+            # Mismo iframe: actualizar SOLO los enlaces directos y la información
+            # técnica de extracción. Portada, título, sinopsis, fecha, URLS y demás
+            # campos del registro existente permanecen intactos.
+            stored = merged[pos]
+            fresh_directs = movie.get("URLS_DIRECTAS", [])
+            if isinstance(fresh_directs, str):
+                fresh_directs = [fresh_directs] if fresh_directs else []
+            if isinstance(fresh_directs, list) and fresh_directs:
+                stored["URLS_DIRECTAS"] = list(dict.fromkeys(
+                    url for url in fresh_directs
+                    if isinstance(url, str) and url.startswith(("http://", "https://"))
+                ))
+                stored["URL_DIRECTA"] = stored["URLS_DIRECTAS"][0] if stored["URLS_DIRECTAS"] else ""
+            elif "URLS_DIRECTAS" not in stored:
+                stored["URLS_DIRECTAS"] = []
+            if "_EXTRACTED_BY_URL" in movie:
+                stored["_EXTRACTED_BY_URL"] = movie["_EXTRACTED_BY_URL"]
+            if movie.get("_EXTRACTION_ERRORS"):
+                stored["_EXTRACTION_ERRORS"] = movie["_EXTRACTION_ERRORS"]
+            else:
+                stored.pop("_EXTRACTION_ERRORS", None)
+
         with open(path, "w", encoding="utf-8") as file:
             json.dump(merged, file, indent=2, ensure_ascii=False)
-        print(f"Actualizado {path}: {len(merged)} series")
+        print(f"Actualizado {path}: {len(merged)} registros únicos por iframe OK.ru")
 
     category_path = "category_list.json"
     existing_categories = _load_json(category_path, [])
