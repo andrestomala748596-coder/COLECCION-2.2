@@ -141,73 +141,72 @@ def _quality(video):
 
 
 def _extract_okru(url):
-    """Extrae de OK.ru la variante de mayor calidad sin reconstruir URLs firmadas."""
+    """Replica la extracción del extractor independiente de OK.ru."""
+    url = url.strip()
+    if not url:
+        return None
+    if url.startswith("//"):
+        url = "https:" + url
+    elif not url.startswith(("http://", "https://")):
+        url = "https://" + url
+
+    host = re.sub(r":\d+$", "", urlparse(url).netloc.lower())
+    if not (host == "ok.ru" or host.endswith(".ok.ru")):
+        raise ValueError("La dirección no pertenece a ok.ru")
+
     headers = {
         "User-Agent": USER_AGENT,
         "Referer": "https://ok.ru/",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "es,en;q=0.8",
     }
-    response = requests.get(normalizar_url(url), headers=headers, timeout=TIMEOUT, allow_redirects=True)
-    response.raise_for_status()
+    response = requests.get(url, headers=headers, timeout=20)
+    if response.status_code != 200:
+        raise RuntimeError(f"OK.ru respondió HTTP {response.status_code}")
 
-    # OK.ru puede entregar JSON normal, entidades HTML o secuencias escapadas.
     page = html.unescape(response.text)
-    page = page.replace(r"\/", "/").replace(r"\u0026", "&").replace(r"\u003D", "=")
+    page = page.replace(r"\/", "/").replace(r"\u0026", "&")
 
-    # Localiza metadata incluso cuando las comillas vienen escapadas.
-    match = re.search(r'(?:"metadata"|\\?"metadata\\?")\s*:\s*\{', page, re.I)
-    if not match:
-        raise RuntimeError("OK.ru: no se encontró el bloque metadata; el video puede ser privado o la página cambió.")
+    match_meta = re.search(r'"metadata"\s*:\s*\{', page, re.I)
+    if not match_meta:
+        raise RuntimeError("No se encontró el bloque metadata. El video puede ser privado o el HTML cambió.")
 
-    start = page.find("{", match.start(), match.end())
+    start_json = match_meta.end() - 1
     depth = 0
-    in_string = False
+    inside_string = False
     escape = False
-    end = -1
+    end_json = -1
 
-    # Balanceo de llaves respetando strings y caracteres escapados.
-    for index in range(start, len(page)):
-        char = page[index]
-        if in_string:
+    for i in range(start_json, len(page)):
+        char = page[i]
+        if inside_string:
             if escape:
                 escape = False
             elif char == "\\":
                 escape = True
             elif char == '"':
-                in_string = False
+                inside_string = False
             continue
         if char == '"':
-            in_string = True
+            inside_string = True
         elif char == "{":
             depth += 1
         elif char == "}":
             depth -= 1
             if depth == 0:
-                end = index
+                end_json = i
                 break
 
-    if end < 0:
-        raise RuntimeError("OK.ru: el bloque metadata está incompleto.")
+    if end_json == -1:
+        raise RuntimeError("El bloque metadata está incompleto.")
 
-    metadata_json = page[start:end + 1]
+    json_str = page[start_json:end_json + 1]
     try:
-        metadata = json.loads(metadata_json)
+        metadata = json.loads(json_str)
     except json.JSONDecodeError:
-        # Algunas respuestas incluyen comas finales en el objeto embebido.
-        metadata = json.loads(re.sub(r",\s*([}\]])", r"\1", metadata_json))
-
-    if not isinstance(metadata, dict):
-        raise RuntimeError("OK.ru: metadata no tiene un formato válido.")
+        metadata = json.loads(re.sub(r",\s*([}\]])", r"\1", json_str))
 
     videos = metadata.get("videos", [])
     if not isinstance(videos, list) or not videos:
-        # Compatibilidad con respuestas que solo exponen manifiestos.
-        for key in ("ondemandHls", "ondemandDash"):
-            direct = normalizar_url(metadata.get(key, ""))
-            if isinstance(direct, str) and direct.startswith(("http://", "https://")):
-                return direct
-        raise RuntimeError("OK.ru: no se encontraron variantes de video en metadata.")
+        raise RuntimeError("No se encontraron variantes de video en metadata.")
 
     levels = {
         "ultra": 7, "2160": 7, "4k": 7,
@@ -226,50 +225,54 @@ def _extract_okru(url):
         except (TypeError, ValueError):
             return 0.0
 
-    def quality_score(video):
+    def level_by_name(name):
+        if not isinstance(name, str):
+            return None
+        name = name.lower()
+        for label, level in levels.items():
+            if label in name:
+                return level
+        return None
+
+    best_url = None
+    max_score = float("-inf")
+
+    for video in videos:
+        if not isinstance(video, dict):
+            continue
+        video_url = video.get("url")
+        if not isinstance(video_url, str):
+            continue
+        video_url = video_url.strip()
+        if not video_url.startswith(("http://", "https://")):
+            continue
+
         width = number(video.get("width"))
         height = number(video.get("height"))
         bitrate = number(video.get("bitrate"))
         score = (width * height) * 1000.0
 
+        raw_type = video.get("type")
         try:
-            video_type = int(video.get("type")) if video.get("type") not in (None, "") else None
+            video_type = int(raw_type) if raw_type not in (None, "") else None
         except (ValueError, TypeError):
             video_type = None
 
         if video_type is not None:
             score += video_type * 1_000_000.0
         else:
-            name = str(video.get("name", "")).lower()
-            for label, level in levels.items():
-                if label in name:
-                    score += level * 1_000_000.0
-                    break
+            level = level_by_name(video.get("name"))
+            if level is not None:
+                score += level * 1_000_000.0
 
-        return score + bitrate
+        score += bitrate
+        if score > max_score:
+            max_score = score
+            best_url = video_url
 
-    candidates = []
-    for video in videos:
-        if not isinstance(video, dict):
-            continue
-        direct = video.get("url")
-        if not isinstance(direct, str):
-            continue
-        direct = normalizar_url(direct)
-        if not direct.startswith(("http://", "https://")):
-            continue
-        candidates.append((quality_score(video), direct))
-
-    if candidates:
-        # Se conserva literalmente la URL firmada devuelta por OK.ru.
-        return max(candidates, key=lambda item: item[0])[1]
-
-    for key in ("ondemandHls", "ondemandDash"):
-        direct = normalizar_url(metadata.get(key, ""))
-        if isinstance(direct, str) and direct.startswith(("http://", "https://")):
-            return direct
-
-    raise RuntimeError("OK.ru: metadata no contiene ninguna URL de video válida.")
+    if not best_url:
+        raise RuntimeError("No se encontró una URL de video válida.")
+    return best_url
 
 def _base_n(num, base, alphabet="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"):
     if num == 0:
@@ -494,7 +497,12 @@ def extraer_pelicula(pelicula, plataforma):
             except Exception as exc:
                 failures.append(f"{type(exc).__name__}: {exc}")
 
-        if candidate and validar_url_directa(candidate, source_url):
+        # OK.ru: conservar la URL firmada seleccionada por su metadata.
+        # El extractor independiente no hace una segunda petición de validación.
+        valid_candidate = bool(candidate) and (
+            plataforma == "ok_ru" or validar_url_directa(candidate, source_url)
+        )
+        if valid_candidate:
             if candidate not in new_direct_urls:
                 new_direct_urls.append(candidate)
             cache[source_url] = candidate
