@@ -62,5 +62,69 @@
       "https://ok6-15.vkuser.net/?expires=1796000236556&srcIp=104.209.11.209&pr=10&srcAg=CHROME&ms=95.142.206.142&type=3&sig=kzx59DY91wk&ct=0&urls=176.112.172.67%3B185.180.203.26&clientType=0&zs=43&id=18832272394990"
     ],
     "URL_DIRECTA": "https://ok6-15.vkuser.net/?expires=1796000236556&srcIp=104.209.11.209&pr=10&srcAg=CHROME&ms=95.142.206.142&type=3&sig=kzx59DY91wk&ct=0&urls=176.112.172.67%3B185.180.203.26&clientType=0&zs=43&id=18832272394990"
+  },
+  {
+    "CATEGORIA": "GENERAL",
+    "ID_VIDEO": null,
+    "PLATAFORMA": "ok.ru",
+    "TITULO": "BeyBlade",
+    "FECHA": "2001-01-08",
+    "PORTADA": "https://image.tmdb.org/t/p/w500/gTw6lh6OmHEWkWAIArua80Qaq5W.jpg",
+    "BACKDROP": "https://image.tmdb.org/t/p/w500/9feA6Kd1G456nq2XrDqpDQpFlcG.jpg",
+    "GENERO": "Kids, Action & Adventure, Animación, Sci-Fi & Fantasy, Comedia",
+    "RATING": 7.672,
+    "DURACION": 23,
+    "FRASE_PROMOCIONAL": "BeyBlade",
+    "SINOPSIS": "Sigue la historia de cinco jóvenes que viajan alrededor del mundo desarrollando un nuevo deporte, basado en utilizar diferentes peonzas que esconden en su interior varias criaturas místicas.",
+    "ACTORES": "  • くまいもとこ (Tyson Granger (voice))\n  • 森田樹優 (Yuri Ivanov (voice))\n  • 浪川大輔 (Hiro Granger (voice))\n  • 高乃麗 (Kai Hiwatari (voice))\n  • 大塚周夫 (Ryuunosuke Kinomiya (voice))",
+    "DIRECTOR": "N/A",
+    "TRAILER": "No disponible",
+    "URLS": [
+      "https://ok.ru/video/16296268204782"
+    ],
+    "METODO": "MANUAL",
+    "TEMPORADA": 1,
+    "NUMERO_TEMPORADA": 1,
+    "NOMBRE_TEMPORADA": "Temporada 1",
+    "PORTADA_TEMPORADA": "https://image.tmdb.org/t/p/w500/gTw6lh6OmHEWkWAIArua80Qaq5W.jpg",
+    "_EXTRACTED_BY_URL": {
+      "https://ok.ru/video/16296268204782": "https://vd349.okcdn.ru/?expires=1796000739496&srcIp=20.83.54.194&pr=10&srcAg=CHROME&rjz=43&ms=95.163.35.80&type=3&sig=0yX_odY66ms&ct=0&urls=185.226.55.62&clientType=0&zs=43&id=18812976630510&rjr=8"
+    },
+    "URLS_DIRECTAS": [
+      "https://vd349.okcdn.ru/?expires=1796000739496&srcIp=20.83.54.194&pr=10&srcAg=CHROME&rjz=43&ms=95.163.35.80&type=3&sig=0yX_odY66ms&ct=0&urls=185.226.55.62&clientType=0&zs=43&id=18812976630510&rjr=8"
+    ],
+    "URL_DIRECTA": "https://vd349.okcdn.ru/?expires=1796000739496&srcIp=20.83.54.194&pr=10&srcAg=CHROME&rjz=43&ms=95.163.35.80&type=3&sig=0yX_odY66ms&ct=0&urls=185.226.55.62&clientType=0&zs=43&id=18812976630510&rjr=8"
+  },
+  {
+    "CATEGORIA": "GENERAL",
+    "ID_VIDEO": null,
+    "PLATAFORMA": "ok.ru",
+    "TITULO": "Hunter x Hunter",
+    "FECHA": "1999-10-16",
+    "PORTADA": "https://image.tmdb.org/t/p/w500/4XvlGTXxHVaiYVuVzxvjYFNFNa1.jpg",
+    "BACKDROP": "https://image.tmdb.org/t/p/w500/575sxZXNNulSlIz7DvtWH5r4lkC.jpg",
+    "GENERO": "Sci-Fi & Fantasy, Action & Adventure, Animación, Comedia, Drama",
+    "RATING": 8.368,
+    "DURACION": 23,
+    "FRASE_PROMOCIONAL": "",
+    "SINOPSIS": "En un mundo de fantasía y ensueño ha nacido una nueva profesión, la de los Cazadores, valientes aventureros encargados de encontrar y capturar tesoros, recompensas y villanos. Para formarlos existen las escuelas de Cazadores, donde los jóvenes aprendices desarrollan sus habilidades. Los que se esfuerzan y consiguen graduarse se convierten en famosos cazadores y en un ejemplo para todos los niños del mundo. Uno de esos jóvenes alumnos es Gon, un muchacho con el corazón de oro ilusionado por convertirse en un Cazador y que se convertirá en una auténtica leyenda. Pero Gon sólo tiene un sueño, encontrar a su padre desaparecido años atrás.",
+    "ACTORES": "  • 竹内順子 (Gon Freecss (voice))\n  • 三橋加奈子 (Killua Zoldyck (voice))\n  • 甲斐田ゆき (Kurapika (voice))\n  • 郷田ほづみ (Leorio Paradinight (voice))\n  • 高橋広樹 (Hisoka Morow (voice))",
+    "DIRECTOR": "古橋一浩",
+    "TRAILER": "No disponible",
+    "URLS": [
+      "https://ok.ru/video/16307711838958"
+    ],
+    "METODO": "MANUAL",
+    "TEMPORADA": 1,
+    "NUMERO_TEMPORADA": 1,
+    "NOMBRE_TEMPORADA": "Temporada 1",
+    "PORTADA_TEMPORADA": "https://image.tmdb.org/t/p/w500/4XvlGTXxHVaiYVuVzxvjYFNFNa1.jpg",
+    "_EXTRACTED_BY_URL": {
+      "https://ok.ru/video/16307711838958": "https://vd725.okcdn.ru/?expires=1796000742312&srcIp=20.83.54.194&pr=10&srcAg=CHROME&rjz=43&ms=95.163.35.2&type=3&sig=AnjPBAypoEs&ct=0&urls=185.180.203.26&clientType=0&zs=43&id=18832272394990&rjr=8"
+    },
+    "URLS_DIRECTAS": [
+      "https://vd725.okcdn.ru/?expires=1796000742312&srcIp=20.83.54.194&pr=10&srcAg=CHROME&rjz=43&ms=95.163.35.2&type=3&sig=AnjPBAypoEs&ct=0&urls=185.180.203.26&clientType=0&zs=43&id=18832272394990&rjr=8"
+    ],
+    "URL_DIRECTA": "https://vd725.okcdn.ru/?expires=1796000742312&srcIp=20.83.54.194&pr=10&srcAg=CHROME&rjz=43&ms=95.163.35.2&type=3&sig=AnjPBAypoEs&ct=0&urls=185.180.203.26&clientType=0&zs=43&id=18832272394990&rjr=8"
   }
 ]
